@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151a22">
+<title>판다 표 주방</title>
+<meta name="description" content="13만 원이 19만 원으로? — 판다스(pandas): 시리즈와 데이터프레임, read_csv 옵션, shape·head·dtypes 첫 점검, 결측치 세기·지우기·채우기, to_numeric 타입 바꾸기, 조건 골라내기와 loc, groupby, pivot과 melt, merge와 concat을 손으로 체험하는 앱">
+<style>
+:root{--bg:#151a22;--card:#1c232e;--card2:#25303d;--fg:#eff3f8;--mut:#a3b0c2;--line:#33425a;
+--a:#7cc4ff;--b:#ff9b5c;--ok:#6fdc9a;--bad:#ff7d7d;--gold:#ffd166;--pur:#b79cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.55}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.2rem;margin:6px 0}
+h1 small{display:block;font-size:.76rem;color:var(--mut);font-weight:400}
+.tabs{display:flex;gap:5px;margin:10px 0}
+.tabs button{flex:1;padding:9px 2px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-size:.82rem;font-weight:600}
+.tabs button.on{background:#24406e;color:#fff;border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:1rem;margin:2px 0 8px}
+.note{font-size:.86rem;color:var(--mut);margin:8px 0 0}
+.note b{color:var(--fg)}
+.btn{padding:11px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#2f6fd0,#7cc4ff);color:#fff;font-weight:800;font-size:.95rem;flex:1}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--fg);font-weight:700}
+.btn.sm{flex:none;padding:7px 11px;font-size:.82rem}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.pill{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.84rem}
+.pill.on{border-color:var(--gold);background:#4a3e1a;color:#fff}
+.lbl{font-size:.8rem;color:var(--mut)}
+canvas{display:block;width:100%;border-radius:12px;background:#10141b;margin-top:8px;touch-action:none}
+.say{background:#16304c;border-left:3px solid var(--a);border-radius:8px;padding:9px 11px;font-size:.92rem;margin-top:10px}
+.say b{color:#fff}
+.say.q{border-left-color:var(--b);background:#2e2118}
+.res{margin-top:10px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.res.g{background:#16352a;border:1px solid #2f7a52}
+.res.r{background:#3a1d1d;border:1px solid #8a3a3a}
+.res.y{background:#3a3218;border:1px solid #8a7a3a}
+.code{background:#0f131a;border:1px solid #26324a;border-radius:10px;padding:9px 11px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.65;white-space:pre;overflow-x:auto;margin-top:8px}
+.code .k{color:#ff9bd2}.code .s{color:#a5e38a}.code .c{color:#6b7a90}.code .n{color:#ffd166}.code .f{color:#7cc4ff}
+.out{background:#0b0e13;border-radius:10px;padding:8px 11px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-all}
+.out .p{color:#6b7a90}.out .o{color:#6fdc9a}.out .w{color:#ffd166}.out .e{color:#ff7d7d}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opts button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.92rem}
+.opts button.right{border-color:#6fdc9a;background:#16352a}
+.opts button.wrong{border-color:#ff7d7d;background:#3a1d1d}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stats div{background:var(--card2);border-radius:10px;padding:7px 6px;text-align:center;font-size:.74rem;color:var(--mut)}
+.stats div b{display:block;font-size:1.02rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.sl{display:grid;grid-template-columns:84px 1fr 54px;gap:8px;align-items:center;font-size:.84rem;margin-top:6px}
+.sl b{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%}
+input[type=text]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#10141b;color:var(--fg);font-size:.92rem}
+.sum3{margin-top:12px;background:linear-gradient(135deg,#1d3358,#3a2a5a);border-radius:14px;padding:12px 14px}
+.sum3 ol{margin:4px 0;padding-left:20px;font-size:.92rem}
+.mine{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mine div{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:.88rem}
+.mine button{border:0;background:none;color:var(--mut);font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--mut);font-size:.78rem;margin-top:18px}
+footer a{color:var(--mut)}
+.tw{overflow-x:auto;margin-top:8px;border-radius:10px;border:1px solid #26324a}
+table.df{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums;background:#0f131a}
+table.df th,table.df td{padding:5px 8px;text-align:right;border-bottom:1px solid #222b38;white-space:nowrap}
+table.df thead th{background:#1a2230;color:#a3b0c2;font-weight:700}
+table.df tbody th{color:#6b7a90;font-weight:600;text-align:left;background:#131a24}
+table.df td.nan{color:#ff7d7d;font-style:italic}
+table.df td.t{color:#6fdc9a}table.df td.f{color:#55667f}
+table.df tr.hl td,table.df tr.hl th{background:#3a3218}
+table.df tr.dup td,table.df tr.dup th{background:#3a1d1d}
+table.df tr.dim td,table.df tr.dim th{opacity:.3}
+table.df td.c,table.df th.c{background:#1d3554}
+table.df td.str{color:#ffd166}
+.cap{font-size:.76rem;color:var(--mut);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two>div{min-width:0}
+.big{font-size:1.25rem;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🐼 판다 표 주방<small>13만 원이 19만 원으로? — 판다스로 표 다루기</small></h1>
+<div class="tabs">
+  <button class="on" data-tab="t1">① 표·읽기</button>
+  <button data-tab="t2">② 빈칸·타입</button>
+  <button data-tab="t3">③ 고르고 묶기</button>
+  <button data-tab="t4">④ 합치기</button>
+</div>
+
+<!-- ① -->
+<section id="tab-t1">
+  <div class="card">
+    <h2>🧾 첫 장면: 표를 합쳤더니 매출이 늘었다?</h2>
+    <p class="note" style="margin-top:0">주문 다섯 건과 상품 가격표(가상). 손으로 계산한 매출은 <b>130,000원</b>입니다. 코드로 합쳐 볼까요?</p>
+    <div class="two">
+      <div><div class="cap">주문표 orders</div><div class="tw" id="hkO"></div></div>
+      <div><div class="cap">가격표 prices</div><div class="tw" id="hkP"></div></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="hkGo">▶ orders.merge(prices) 로 합치기</button></div>
+    <div id="hkRes"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏛️ 기둥을 세워 만든 표</h2>
+    <p class="note" style="margin-top:0">이름표가 붙은 한 줄짜리 값 묶음이 <b>시리즈</b>, 시리즈를 기둥처럼 나란히 세운 표가 <b>데이터프레임</b>입니다. 부분을 눌러 보세요.</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-an="index">인덱스</button><button class="pill" data-an="columns">컬럼</button><button class="pill" data-an="values">밸류</button><button class="pill" data-an="series">시리즈 하나</button></div>
+    <div class="tw" id="anT"></div>
+    <div class="out" id="anOut"></div>
+    <div class="say">엑셀은 <b>약 백만 행(1,048,576)</b>에서 멈추지만 판다스는 메모리만 허락하면 수천만 행도 다룹니다. 그리고 모든 작업이 <b>코드로 남아</b> 내일 같은 일을 버튼 한 번에 되풀이할 수 있습니다.</div>
+  </div>
+
+  <div class="card">
+    <h2>📂 파일을 표로: read_csv 옵션</h2>
+    <p class="note" style="margin-top:0">윈도우에서 만든 <b>탭 구분</b> 한글 파일(cp949, 가상)입니다. 옵션을 골라 제대로 읽어 보세요.</p>
+    <div class="out" id="rcRaw"></div>
+    <div class="row" style="margin-top:8px"><span class="lbl">sep</span><button class="pill on" data-sep="c">','</button><button class="pill" data-sep="t">'\t'</button></div>
+    <div class="row"><span class="lbl">encoding</span><button class="pill on" data-enc="u">'utf-8'</button><button class="pill" data-enc="c">'cp949'</button></div>
+    <div class="row"><span class="lbl">index_col</span><button class="pill on" data-ic="n">없음</button><button class="pill" data-ic="s">'시각'</button></div>
+    <div class="out" id="rcCode"></div>
+    <div id="rcRes"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔎 읽자마자 하는 첫 점검</h2>
+    <div class="row"><button class="pill on" data-fc="clean">깨끗한 파일</button><button class="pill" data-fc="mix">'없음'이 섞인 파일</button></div>
+    <div class="tw" id="fcT"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" data-fq="shape">df.shape</button><button class="btn sec sm" data-fq="head">df.head(2)</button><button class="btn sec sm" data-fq="tail">df.tail(2)</button><button class="btn sec sm" data-fq="dtypes">df.dtypes</button></div>
+    <div class="out" id="fcOut"></div>
+    <div id="fcMsg"></div>
+  </div>
+</section>
+
+<!-- ② -->
+<section id="tab-t2" hidden>
+  <div class="card">
+    <h2>🕳️ 표의 구멍, 결측치 세기</h2>
+    <p class="note" style="margin-top:0">배터리가 떨어지거나 통신이 끊기면 칸이 비어 <b>NaN</b>으로 남습니다(가상 센서 기록).</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-na="raw">df</button><button class="pill" data-na="isna">df.isna()</button><button class="pill" data-na="sum">df.isna().sum()</button></div>
+    <div id="naT"></div>
+    <div id="naMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔢 빈칸 하나에 바뀌는 타입</h2>
+    <div class="row"><button class="pill on" data-it="full">[3, 4, 5]</button><button class="pill" data-it="hole">[3, None, 5]</button></div>
+    <div class="out" id="itOut"></div>
+    <div id="itMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>❓ 퀴즈 ① pd.Series([10, None, 30]).mean() 은?</h2>
+    <div class="opts" id="q1">
+      <button data-a="a">약 13.3</button>
+      <button data-a="b">NaN (빈칸)</button>
+      <button data-a="c">20</button>
+    </div>
+    <div id="q1Msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🗑️ 지울까: dropna의 함정</h2>
+    <p class="note" style="margin-top:0">열 <b>b</b>가 통째로 비어 있는 표입니다.</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-dn="raw">df</button><button class="pill" data-dn="any">dropna()</button><button class="pill" data-dn="all">dropna(how='all')</button><button class="pill" data-dn="ax">dropna(axis=1)</button></div>
+    <div id="dnT"></div>
+    <div id="dnMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🩹 채울까: fillna와 ffill</h2>
+    <p class="note" style="margin-top:0">온도 기록 20, 빈칸, 26. 무엇으로 채우느냐에 따라 평균이 달라집니다.</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-fl="z">fillna(0)</button><button class="pill" data-fl="m">fillna(s.mean())</button><button class="pill" data-fl="f">ffill()</button></div>
+    <div class="out" id="flOut"></div>
+    <div class="stats"><div>채운 값<b id="flV">-</b></div><div>평균<b id="flM">-</b></div><div>원래 평균(빈칸 건너뜀)<b>23.0</b></div></div>
+    <div id="flMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔤 글자로 숨은 숫자: to_numeric</h2>
+    <div class="row"><button class="pill on" data-tn="raw">그대로 변환</button><button class="pill" data-tn="fix">쉼표 먼저 지우고 변환</button></div>
+    <div class="out" id="tnOut"></div>
+    <div id="tnMsg"></div>
+  </div>
+</section>
+
+<!-- ③ -->
+<section id="tab-t3" hidden>
+  <div class="card">
+    <h2>✂️ 조건으로 줄 골라내기</h2>
+    <p class="note" style="margin-top:0">사흘 동안 두 라인의 생산 기록(가상). 조건이 참인 줄만 남습니다.</p>
+    <div class="sl"><span>수율 ≥</span><input type="range" id="ftY" min="90" max="99" value="95"><b id="ftYv">95</b></div>
+    <div class="row" style="margin-top:6px"><span class="lbl">라인</span><button class="pill on" data-fl3="all">전체</button><button class="pill" data-fl3="A">A</button><button class="pill" data-fl3="B">B</button><button class="pill" id="ftLoc">loc으로 열 고르기</button></div>
+    <div class="out" id="ftCode"></div>
+    <div class="tw" id="ftT"></div>
+    <div id="ftMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🧺 나누고, 계산하고, 합치는 groupby</h2>
+    <div class="row"><span class="lbl">집계</span><button class="pill on" data-ag="sum">sum()</button><button class="pill" data-ag="mean">mean()</button><button class="pill" data-ag="both">agg(['sum', 'mean'])</button></div>
+    <div class="row"><button class="btn" id="gbNext">① 나누기 ▶</button><button class="btn sec sm" id="gbReset">처음부터</button></div>
+    <div class="out" id="gbCode"></div>
+    <div id="gbT"></div>
+    <div id="gbMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>↔️ 세로 표와 가로 표: pivot_table과 melt</h2>
+    <div class="row"><button class="pill on" data-pv="long">긴 표 (6행)</button><button class="pill" data-pv="wide">pivot_table → 넓은 표</button><button class="pill" data-pv="melt">melt → 다시 긴 표</button></div>
+    <div class="out" id="pvCode"></div>
+    <div class="tw" id="pvT"></div>
+    <div id="pvMsg"></div>
+  </div>
+</section>
+
+<!-- ④ -->
+<section id="tab-t4" hidden>
+  <div class="card">
+    <h2>❓ 퀴즈 ② 주문 고객 김·이·김·박·최, 등급표에는 김·이·박. 고객 열로 inner merge 하면 몇 줄?</h2>
+    <div class="opts" id="q2">
+      <button data-a="a">3줄</button>
+      <button data-a="b">4줄</button>
+      <button data-a="c">5줄</button>
+    </div>
+    <div id="q2Msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔗 옆으로 맞춰 붙이는 merge</h2>
+    <div class="two">
+      <div><div class="cap">주문 orders</div><div class="tw" id="mgO"></div></div>
+      <div><div class="cap">등급 grades</div><div class="tw" id="mgG"></div></div>
+    </div>
+    <div class="row" style="margin-top:8px"><span class="lbl">how</span><button class="pill on" data-mg="inner">'inner'</button><button class="pill" data-mg="left">'left'</button></div>
+    <div class="out" id="mgCode"></div>
+    <div class="tw" id="mgT"></div>
+    <div id="mgMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>📚 위로 쌓는 concat</h2>
+    <div class="row"><button class="pill on" data-cc="plain">pd.concat([jan, feb])</button><button class="pill" data-cc="ig">ignore_index=True</button></div>
+    <div class="tw" id="ccT"></div>
+    <div id="ccMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🕵️ 첫 장면의 비밀: 늘어난 줄</h2>
+    <p class="note" style="margin-top:0">가격표에 <b>B가 실수로 두 번</b> 들어가 있었습니다. 머지는 키가 맞는 짝을 <b>모두</b> 이어 줍니다.</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-sc="raw">그대로 merge</button><button class="pill" data-sc="dd">drop_duplicates 후</button><button class="pill" data-sc="val">validate='many_to_one'</button></div>
+    <div class="out" id="scCode"></div>
+    <div class="tw" id="scT"></div>
+    <div class="stats"><div>주문 건수<b>5</b></div><div>합친 표 줄 수<b id="scN">-</b></div><div>매출 합계<b id="scS">-</b></div></div>
+    <div id="scMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🐍 코드로 보면</h2>
+    <div class="code"><span class="k">import</span> pandas <span class="k">as</span> pd
+df = pd.<span class="f">read_csv</span>(<span class="s">'log.txt'</span>, sep=<span class="s">'\t'</span>, encoding=<span class="s">'cp949'</span>, index_col=<span class="s">'시각'</span>)
+df.shape; df.<span class="f">head</span>(); df.dtypes          <span class="c"># 첫 점검 세 줄</span>
+df.<span class="f">isna</span>().<span class="f">sum</span>()                        <span class="c"># 열마다 빈칸 개수</span>
+pd.Series([<span class="n">10</span>, <span class="k">None</span>, <span class="n">30</span>]).<span class="f">mean</span>()          <span class="c"># 20.0 (빈칸 건너뜀)</span>
+s.<span class="f">fillna</span>(<span class="n">0</span>); s.<span class="f">ffill</span>(); df.<span class="f">dropna</span>(how=<span class="s">'all'</span>)
+pd.<span class="f">to_numeric</span>(s.str.<span class="f">replace</span>(<span class="s">','</span>, <span class="s">''</span>), errors=<span class="s">'coerce'</span>)
+df[(df[<span class="s">'라인'</span>] == <span class="s">'A'</span>) &amp; (df[<span class="s">'수율'</span>] &gt;= <span class="n">95</span>)]
+df.<span class="f">groupby</span>(<span class="s">'라인'</span>)[<span class="s">'생산량'</span>].<span class="f">agg</span>([<span class="s">'sum'</span>, <span class="s">'mean'</span>])  <span class="c"># A 360·120, B 300·100</span>
+wide = df.<span class="f">pivot_table</span>(index=<span class="s">'날짜'</span>, columns=<span class="s">'라인'</span>, values=<span class="s">'생산량'</span>)
+long = wide.<span class="f">reset_index</span>().<span class="f">melt</span>(id_vars=<span class="s">'날짜'</span>)
+orders.<span class="f">merge</span>(prices.<span class="f">drop_duplicates</span>(), on=<span class="s">'상품'</span>, validate=<span class="s">'many_to_one'</span>)
+pd.<span class="f">concat</span>([jan, feb], ignore_index=<span class="k">True</span>)
+<span class="c"># 원고 기준 pandas 3.0.5 — 구버전 fillna(method='ffill')는 .ffill()로</span></div>
+  </div>
+
+  <div class="card">
+    <h2>📌 세 줄 정리</h2>
+    <div class="sum3"><ol>
+      <li><b>데이터프레임</b>은 시리즈 기둥을 세운 표, 읽자마자 <b>shape·head·dtypes</b>로 점검한다.</li>
+      <li><b>빈칸</b>은 세어 보고 지울지 채울지 정하며, 숫자 같은 글자는 <b>타입을 바꿔</b> 확인한다.</li>
+      <li>골라내고, <b>groupby</b>로 묶고, <b>pivot·melt</b>로 펼치고, <b>merge·concat</b>으로 합친 뒤에는 <b>줄 수를 센다</b>.</li>
+    </ol></div>
+  </div>
+
+  <div class="card">
+    <h2>🤔 생각해 볼 질문</h2>
+    <p class="note" style="margin-top:0">빈칸을 그냥 <b>0으로 적어 둔</b> 표가 있다면, 그 0이 정말 0일까요? (가상 월 매출, 2월은 입력 누락)</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-zz="zero">2월 = 0으로 적힘</button><button class="pill" data-zz="nan">2월 = 빈칸(NaN)으로</button></div>
+    <div class="out" id="zzOut"></div>
+    <p class="note">매달 손으로 복사·붙여넣기 하는 표가 있다면, 어느 단계를 판다스 한 줄로 바꿀 수 있을까요? (이 기기에만 저장)</p>
+    <div class="row" style="margin-top:8px"><input type="text" id="myIn" maxlength="60" placeholder="예: 월말 판매 표 합치기 → concat 한 줄"><button class="btn sm" id="myAdd">추가</button></div>
+    <div class="mine" id="mine"></div>
+  </div>
+</section>
+
+<footer>© 2026 정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">blog.naver.com/omyman</a><br>파이썬 10 부록 · 인터넷 없이 동작</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
+let touched=false;document.addEventListener('pointerdown',()=>{touched=true;},{once:true,capture:true});
+const vib=n=>{if(!touched)return;try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function single(sel,attr,fn){$$(sel).forEach(b=>b.onclick=()=>{$$(sel).forEach(x=>x.classList.toggle('on',x===b));vib(8);fn(b.dataset[attr]);});}
+function quiz(id,ans,fn){$$(`#${id} button`).forEach(b=>b.onclick=()=>{const ok=b.dataset.a===ans;$$(`#${id} button`).forEach(x=>x.className=x.dataset.a===ans?'right':x===b?'wrong':'');vib(ok?[30,40,60]:80);$(`#${id}Msg`).innerHTML=fn(ok);});}
+const won=n=>n.toLocaleString('en-US')+'원';
+const NaN_=null;
+function fv(v,fl){if(v===null||v===undefined||(typeof v==='number'&&isNaN(v)))return['NaN','nan'];if(v===true)return['True','t'];if(v===false)return['False','f'];
+  if(typeof v==='number'){if(fl)return[Number.isInteger(v)?v.toFixed(1):String(+v.toFixed(2)),''];return[String(v),''];}return[esc(v),''];}
+/* cols, rows=[{i,v,cls}], o={idxName,noIdx,idxCls,hdrCls,colCls:[],fl:[],cell:fn} */
+function tbl(cols,rows,o){o=o||{};const cc=j=>(o.colCls&&o.colCls[j])||'';
+  let h='<table class="df"><thead><tr>'+(o.noIdx?'':`<th class="${o.idxCls||''}" style="text-align:left">${esc(o.idxName||'')}</th>`)+cols.map((c,j)=>`<th class="${o.hdrCls||cc(j)}">${esc(c)}</th>`).join('')+'</tr></thead><tbody>';
+  rows.forEach(r=>{h+=`<tr class="${r.cls||''}">`+(o.noIdx?'':`<th class="${o.idxCls||''}">${esc(r.i)}</th>`)+r.v.map((v,j)=>{const[s,c]=fv(v,o.fl&&o.fl[j]);return`<td class="${c} ${cc(j)} ${o.cell?o.cell(r,j,v):''}">${s}</td>`;}).join('')+'</tr>';});
+  return h+'</tbody></table>';}
+const TW=h=>`<div class="tw">${h}</div>`;
+const mean=a=>{const b=a.filter(v=>v!==null);return b.reduce((s,v)=>s+v,0)/b.length;};
+const rows=(arr,idx)=>arr.map((v,k)=>({i:idx?idx[k]:k,v}));
+
+/* ===== ① 첫 장면 ===== */
+const ORD=[['A',2],['B',1],['A',3],['C',4],['B',2]],PR=[['A',10000],['B',20000],['C',5000]],PR2=[...PR,['B',20000]];
+function mergeP(price){const out=[];ORD.forEach(o=>price.forEach(p=>{if(p[0]===o[0])out.push([o[0],o[1],p[1],o[1]*p[1]]);}));return out;}
+$('#hkO').innerHTML=tbl(['상품','수량'],rows(ORD));$('#hkP').innerHTML=tbl(['상품','가격'],rows(PR2));
+$('#hkGo').onclick=()=>{const m=mergeP(PR2),s=m.reduce((a,r)=>a+r[3],0);vib([20,40,20]);
+  $('#hkRes').innerHTML=TW(tbl(['상품','수량','가격','매출'],rows(m)))+`<div class="stats"><div>주문<b>5건</b></div><div>합친 표<b style="color:#ff7d7d">${m.length}줄</b></div><div>매출 합계<b style="color:#ff7d7d">${won(s)}</b></div></div>
+  <div class="res r">오류 메시지도, 경고도 없습니다. 그런데 다섯 건이던 주문이 <b>일곱 줄</b>이 되었고 매출은 손 계산(130,000원)보다 <b>60,000원</b> 많습니다. 비밀은 <b>④ 합치기</b> 탭에서 풉니다.</div>`;};
+
+/* ===== ① 구조 ===== */
+const AN_I=['09:00','10:00','11:00'],AN_V=[[20.5,41],[21.0,43],[22.5,40]];
+function anDraw(k){const o={idxName:'시각',fl:[true,false]};
+  if(k==='index')o.idxCls='c';if(k==='columns')o.hdrCls='c';if(k==='values')o.cell=()=>'c';if(k==='series')o.colCls=['c',''];
+  $('#anT').innerHTML=tbl(['온도','습도'],rows(AN_V,AN_I),o);
+  $('#anOut').innerHTML={index:`<span class="p">줄마다 붙은 이름표</span>\n&gt;&gt;&gt; df.index\n<span class="o">Index(['09:00', '10:00', '11:00'], dtype='str', name='시각')</span>`,
+    columns:`<span class="p">기둥의 이름</span>\n&gt;&gt;&gt; df.columns\n<span class="o">Index(['온도', '습도'], dtype='str')</span>`,
+    values:`<span class="p">안에 든 값 = 넘파이 배열이라 계산이 빠름</span>\n&gt;&gt;&gt; df.to_numpy()\n<span class="o">array([[20.5, 41. ],\n       [21. , 43. ],\n       [22.5, 40. ]])</span>`,
+    series:`<span class="p">기둥 하나 = 이름표가 붙은 한 줄짜리 시리즈</span>\n&gt;&gt;&gt; df['온도']\n<span class="o">시각\n09:00    20.5\n10:00    21.0\n11:00    22.5\nName: 온도, dtype: float64</span>`}[k];}
+single('[data-an]','an',anDraw);
+
+/* ===== ① read_csv ===== */
+const RAW=[['시각','온도','습도'],['09:00','20.5','41'],['10:00','21.0','43'],['11:00','22.5','40']];let rc={sep:'c',enc:'u',ic:'n'};
+$('#rcRaw').innerHTML='<span class="p">log.txt (⇥ = 탭)</span>\n'+RAW.map(r=>r.join('<span class="w">⇥</span>')).join('\n');
+function rcDraw(){const args=[`'log.txt'`];if(rc.sep==='t')args.push(`sep='\\t'`);args.push(`encoding='${rc.enc==='u'?'utf-8':'cp949'}'`);if(rc.ic==='s')args.push(`index_col='시각'`);
+  $('#rcCode').innerHTML=`df = pd.read_csv(${args.join(', ')})`;let h;
+  if(rc.enc==='u')h=`<div class="out"><span class="e">UnicodeDecodeError: 'utf-8' codec can't decode byte 0xbd in position 0: invalid start byte</span></div><div class="res r">윈도우에서 만든 한글 파일은 cp949로 저장된 경우가 흔합니다. 메모장 등에서 <b>½Ã°¢</b>처럼 외계어로 깨져 보이거나 이런 오류가 나면 <b>encoding='cp949'</b>를 지정해 보세요.</div>`;
+  else if(rc.sep==='c')h=TW(tbl([RAW[0].join('\\t')],RAW.slice(1).map((r,k)=>({i:k,v:[r.join('\\t')]}))))+`<div class="res y">쉼표가 없으니 한 줄 전체가 <b>열 하나</b>로 들어왔습니다. shape = (3, 1). 탭으로 나뉜 파일은 <b>sep='\\t'</b>.</div>`;
+  else{const v=RAW.slice(1).map(r=>[r[0],+r[1],+r[2]]);h=rc.ic==='s'?TW(tbl(['온도','습도'],v.map(r=>({i:r[0],v:[r[1],r[2]]})),{idxName:'시각',fl:[true,false]}))+`<div class="res g">성공! 시각이 줄 이름표가 되어 <b>df.loc['10:00']</b>처럼 의미 있는 이름으로 줄을 찾습니다. shape = (3, 2).</div>`
+    :TW(tbl(['시각','온도','습도'],rows(v),{fl:[false,true,false]}))+`<div class="res g">제대로 읽었습니다. shape = (3, 3). 줄 이름표가 0, 1, 2 번호인데, <b>index_col='시각'</b>을 주면 더 편해집니다.</div>`;}
+  $('#rcRes').innerHTML=h;}
+single('[data-sep]','sep',v=>{rc.sep=v;rcDraw();});single('[data-enc]','enc',v=>{rc.enc=v;rcDraw();});single('[data-ic]','ic',v=>{rc.ic=v;rcDraw();});
+
+/* ===== ① 첫 점검 ===== */
+const FC_D=['11-01','11-02','11-03','11-04','11-05'],FC={clean:[1200,950,800,1100,1300],mix:[1200,950,'없음',1100,1300]};let fcK='clean',fcQ='dtypes';
+function fcDraw(){const v=FC[fcK],mix=fcK==='mix';$('#fcT').innerHTML=tbl(['날짜','매출'],v.map((x,k)=>({i:k,v:[FC_D[k],mix?String(x):x]})),{cell:(r,j)=>j===1&&mix?'str':''});
+  const out={shape:`&gt;&gt;&gt; df.shape\n<span class="o">(5, 2)</span>  <span class="p">← 5행 2열</span>`,
+    head:`&gt;&gt;&gt; df.head(2)\n<span class="o">      날짜    매출\n0  11-01  1200\n1  11-02   950</span>`,
+    tail:`&gt;&gt;&gt; df.tail(2)\n<span class="o">      날짜    매출\n3  11-04  1100\n4  11-05  1300</span>`,
+    dtypes:`&gt;&gt;&gt; df.dtypes\n<span class="o">날짜      str\n매출    ${mix?'<span class="e">str</span>  ':'int64'}\ndtype: object</span>`}[fcQ];
+  $('#fcOut').innerHTML=out;
+  $('#fcMsg').innerHTML=fcQ==='dtypes'?`<div class="res ${mix?'r':'g'}">${mix?`숫자여야 할 매출 열이 <b>글자 타입</b>(pandas 3의 <b>str</b>, 2.x 이하에서는 <b>object</b>)으로 찍혔습니다. 어딘가에 '없음' 같은 <b>숫자가 아닌 값</b>이 섞였다는 신호입니다. 이대로 df['매출'].sum()을 하면 오류도 없이 글자를 이어 붙인 <b>'1200950없음11001300'</b>이 나오고, mean()은 TypeError를 냅니다.`:'매출 열이 <b>int64</b> — 계산할 준비가 됐습니다.'}</div>`
+    :fcQ==='head'&&mix?'<div class="res y">앞 두 줄만 보면 멀쩡해 보입니다. 그래서 dtypes까지 세 가지를 모두 봐야 합니다.</div>':'';}
+single('[data-fc]','fc',v=>{fcK=v;fcDraw();});$$('[data-fq]').forEach(b=>b.onclick=()=>{fcQ=b.dataset.fq;fcDraw();vib(8);});
+
+/* ===== ② isna ===== */
+const NA_I=['09:00','10:00','11:00','12:00','13:00'],NA_V=[[20.1,41],[null,43],[21.4,null],[null,40],[22.0,42]];
+function naDraw(k){if(k==='sum'){$('#naT').innerHTML=`<div class="out">&gt;&gt;&gt; df.isna().sum()\n<span class="o">온도    2\n습도    1\ndtype: int64</span></div>`;}
+  else $('#naT').innerHTML=TW(k==='isna'?tbl(['온도','습도'],NA_V.map((r,i)=>({i:NA_I[i],v:r.map(x=>x===null)})),{idxName:'시각'}):tbl(['온도','습도'],rows(NA_V,NA_I),{idxName:'시각',fl:[true,true]}));
+  $('#naMsg').innerHTML=k==='sum'?'<div class="res g">isna()로 칸마다 참·거짓을 만들고 sum()을 붙이면 <b>True가 1로 세어져</b> 열마다 빈칸 개수가 나옵니다.</div>':k==='isna'?'<div class="res y">빈칸은 <b>True</b>, 값이 있으면 False.</div>':'<div class="res y">습도는 원래 정수였지만 빈칸 하나 때문에 <b>41.0</b>처럼 실수로 바뀌었습니다. 아래에서 확인해 보세요.</div>';}
+single('[data-na]','na',naDraw);
+
+/* ===== ② 정수 → 실수 ===== */
+function itDraw(k){const h=k==='hole';$('#itOut').innerHTML=`&gt;&gt;&gt; pd.Series(${h?'[3, None, 5]':'[3, 4, 5]'})\n<span class="o">0    ${h?'3.0':'3'}\n1    ${h?'<span class="e">NaN</span>':'4'}\n2    ${h?'5.0':'5'}\ndtype: ${h?'<span class="w">float64</span>':'int64'}</span>`;
+  $('#itMsg').innerHTML=`<div class="res ${h?'y':'g'}">${h?'빈칸 하나가 끼자 정수 열이 <b>통째로 실수 열</b>이 됐습니다. 빈칸 표시 NaN이 <b>실수 타입</b>에 속하기 때문입니다. dtypes가 갑자기 바뀌었다면 빈칸을 의심하세요.':'모두 정수라 <b>int64</b>.'}</div>`;}
+single('[data-it]','it',itDraw);
+quiz('q1','c',ok=>`<div class="res ${ok?'g':'r'}">${ok?'정답!':'아쉬워요.'} 정답은 <b>20</b>. 판다스의 mean()은 빈칸을 <b>건너뛰고</b> 남은 10과 30만으로 계산합니다. 약 13.3은 빈칸을 <b>0으로 채웠을 때</b>((10 + 0 + 30) ÷ 3)의 값. 같은 데이터라도 처리 방법에 따라 평균이 달라지니, 빈칸을 어떻게 다룰지는 계산 전에 <b>내가</b> 정해야 합니다.</div>`);
+
+/* ===== ② dropna ===== */
+const DN=[[1,null],[null,null],[3,null]];
+function dnDraw(k){let h,m;const fl={fl:[true,true]};
+  if(k==='raw'){h=tbl(['a','b'],rows(DN),fl);m='<div class="res y">a에 빈칸 하나, b는 <b>전부</b> 빈칸.</div>';}
+  else if(k==='any'){h=`<div class="out">&gt;&gt;&gt; df.dropna()\n<span class="e">Empty DataFrame\nColumns: [a, b]\nIndex: []</span></div>`;m='<div class="res r">기본 설정은 빈칸이 <b>하나라도</b> 있으면 그 줄을 지웁니다. b가 통째로 비어 있으니 <b>모든 줄이 사라져</b> 0행!</div>';}
+  else if(k==='all'){h=tbl(['a','b'],[{i:0,v:DN[0]},{i:2,v:DN[2]}],fl);m='<div class="res g"><b>how=\'all\'</b>은 줄 <b>전체</b>가 빈 경우만 지웁니다. 1번 줄만 사라져 2행이 남습니다.</div>';}
+  else{h=`<div class="out">&gt;&gt;&gt; df.dropna(axis=1)\n<span class="e">Empty DataFrame\nColumns: []\nIndex: [0, 1, 2]</span></div>`;m='<div class="res y"><b>axis=1</b>은 빈칸이 있는 <b>열</b>을 지웁니다. a에도 빈칸이 하나 있어 두 열 모두 사라집니다(0열). 데이터가 넉넉하고 빈칸이 드물면 지우고, 귀하면 채웁니다.</div>';}
+  $('#dnT').innerHTML=h.startsWith('<table')?TW(h):h;$('#dnMsg').innerHTML=m;}
+single('[data-dn]','dn',dnDraw);
+
+/* ===== ② fillna ===== */
+function flDraw(k){const f={z:0,m:23,f:20}[k],s=[20,f,26],mm=mean(s),code={z:'s.fillna(0)',m:'s.fillna(s.mean())   # s.mean() = 23.0',f:'s.ffill()'}[k];
+  $('#flOut').innerHTML=`&gt;&gt;&gt; ${code}\n<span class="o">0    20.0\n1    <span class="w">${f.toFixed(1)}</span>\n2    26.0\ndtype: float64</span>`;$('#flV').textContent=f.toFixed(1);$('#flM').textContent=(Math.round(mm*100)/100).toFixed(2).replace(/0$/,'');
+  $('#flMsg').innerHTML=`<div class="res ${k==='f'?'g':k==='z'?'r':'y'}">${k==='z'?'0으로 채우면 평균이 <b>15.33</b>으로 뚝 떨어집니다. 20도와 26도 사이가 0도였을 리는 없겠죠.':k==='m'?'평균값으로 채우면 평균은 <b>23.0</b> 그대로지만, 그 시각의 실제 흐름은 반영하지 못합니다.':'바로 앞의 값을 끌어오는 <b>ffill</b>이면 20, 평균 <b>22.0</b>. 시간 순서가 있는 센서 기록에 자연스럽습니다. (구버전 fillna(method=\'ffill\')는 최신 판다스에서 .ffill())'}</div>`;}
+single('[data-fl]','fl',flDraw);
+
+/* ===== ② to_numeric ===== */
+function tnDraw(k){const fix=k==='fix';$('#tnOut').innerHTML=`&gt;&gt;&gt; s = pd.Series(['1200', '950', 'N/A', '1,100'])\n&gt;&gt;&gt; x = pd.to_numeric(${fix?"s.str.replace(',', '')":'s'}, errors='coerce')\n<span class="o">0    1200.0\n1     950.0\n2       <span class="e">NaN</span>\n3    ${fix?'1100.0':'   <span class="e">NaN</span>'}\ndtype: float64</span>\n&gt;&gt;&gt; x.isna().sum()\n<span class="o">${fix?1:2}</span>`;
+  $('#tnMsg').innerHTML=`<div class="res ${fix?'g':'r'}">${fix?'쉼표를 먼저 지우니 <b>1,100이 살아남았습니다</b>. 진짜 숫자가 아닌 \'N/A\'만 빈칸이 됩니다.':'errors=\'coerce\'는 숫자로 못 바꾸는 값을 빈칸으로 돌리고 계속 진행합니다. 그런데 사람 눈에는 멀쩡한 <b>1,100도 쉼표 때문에 빈칸</b>이 됐습니다. 변환 뒤 빈칸 개수(2개)를 다시 세어 보면 알아챌 수 있습니다.'}</div>`;}
+single('[data-tn]','tn',tnDraw);
+
+/* ===== ③ 골라내기 ===== */
+const PD=[['11-01','A',120,96],['11-01','B',90,93],['11-02','A',130,97],['11-02','B',110,95],['11-03','A',110,94],['11-03','B',100,92]];let ftL='all',ftLoc=false;
+function ftDraw(){const y=+$('#ftY').value;$('#ftYv').textContent=y;const ok=r=>r[3]>=y&&(ftL==='all'||r[1]===ftL);const n=PD.filter(ok).length;
+  const cond=ftL==='all'?`df['수율'] >= ${y}`:`(df['라인'] == '${ftL}') & (df['수율'] >= ${y})`;
+  $('#ftCode').innerHTML=ftLoc?`df.loc[${cond}, ['날짜', '생산량']]`:`df[${cond}]`;
+  const cols=['날짜','라인','생산량','수율'];
+  $('#ftT').innerHTML=tbl(cols,PD.map((r,k)=>({i:k,v:r,cls:ok(r)?'hl':'dim'})),{colCls:ftLoc?['c','','c','']:null});
+  $('#ftMsg').innerHTML=`<div class="res ${n?'g':'y'}">조건이 참인 <b>${n}줄</b>${ftLoc?'에서 <b>날짜·생산량 열</b>만 잘라 옵니다(loc = 줄 조건 + 열 이름).':'만 남습니다.'} ${ftL!=='all'?'조건 두 개는 <b>&amp;</b>로 잇고 각각 <b>괄호</b>로 감쌉니다. ':''}넘파이의 불리언 인덱싱과 같은 원리 — 열 하나가 배열 하나니까요.</div>`;}
+$('#ftY').oninput=ftDraw;single('[data-fl3]','fl3',v=>{ftL=v;ftDraw();});$('#ftLoc').onclick=()=>{ftLoc=!ftLoc;$('#ftLoc').classList.toggle('on',ftLoc);ftDraw();vib(8);};
+
+/* ===== ③ groupby ===== */
+let gbS=0,gbA='sum';const GBN=['① 나누기 ▶','② 계산하기 ▶','③ 합치기 ▶','완료'];
+function gbDraw(){const A=PD.filter(r=>r[1]==='A'),B=PD.filter(r=>r[1]==='B');const st=g=>{const v=g.map(r=>r[2]),s=v.reduce((a,b)=>a+b,0);return{s,m:s/v.length};};
+  const sa=st(A),sb=st(B),agg=gbA==='both'?"agg(['sum', 'mean'])":gbA+'()';
+  $('#gbCode').innerHTML=gbS===0?`<span class="p">원본 6줄</span>`:gbS===1?`g = df.groupby('라인')   <span class="p"># 묶기만 하면 아직 아무것도 안 보임</span>\n<span class="o">&lt;pandas.api.typing.DataFrameGroupBy object at 0x...&gt;</span>`:`df.groupby('라인')['생산량'].${agg}`;
+  const vcol=g=>gbA==='sum'?`합 ${st(g).s}`:gbA==='mean'?`평균 ${st(g).m}`:`합 ${st(g).s} · 평균 ${st(g).m}`;
+  let h='';
+  if(gbS===0)h=TW(tbl(['날짜','라인','생산량'],PD.map((r,k)=>({i:k,v:r.slice(0,3)}))));
+  else if(gbS<3)[['A',A,'#7cc4ff'],['B',B,'#ff9b5c']].forEach(([n,g,col])=>{h+=`<div class="cap" style="color:${col};font-weight:700">라인 ${n} 묶음${gbS===2?` → <span style="color:#ffd166">${vcol(g)}</span>`:''}</div>`+TW(tbl(['날짜','라인','생산량'],g.map(r=>({i:PD.indexOf(r),v:r.slice(0,3)}))));});
+  else h=TW(gbA==='both'?tbl(['sum','mean'],[{i:'A',v:[sa.s,sa.m]},{i:'B',v:[sb.s,sb.m]}],{idxName:'라인',fl:[false,true]}):tbl([gbA==='sum'?'생산량 (합)':'생산량 (평균)'],[{i:'A',v:[gbA==='sum'?sa.s:sa.m]},{i:'B',v:[gbA==='sum'?sb.s:sb.m]}],{idxName:'라인',fl:[gbA!=='sum']}));
+  $('#gbT').innerHTML=h;$('#gbNext').textContent=GBN[gbS];$('#gbNext').disabled=gbS>=3;
+  $('#gbMsg').innerHTML=gbS===3?`<div class="res g">라인 A 합계 <b>360</b>·평균 <b>120</b>, 라인 B 합계 <b>300</b>·평균 <b>100</b>. 나누고(split), 각각 계산하고(apply), 다시 합치는(combine) 세 단계가 groupby의 전부입니다.</div>`:gbS===1?'<div class="res y">묶기만 하면 결과가 보이지 않습니다. sum·mean 같은 <b>집계 함수</b>를 붙여야 계산됩니다.</div>':'';}
+$('#gbNext').onclick=()=>{if(gbS<3){gbS++;gbDraw();vib(10);}};$('#gbReset').onclick=()=>{gbS=0;gbDraw();};single('[data-ag]','ag',v=>{gbA=v;gbDraw();});
+
+/* ===== ③ pivot/melt ===== */
+function pvDraw(k){const D=['11-01','11-02','11-03'];let h,c,m;
+  if(k==='long'){c=`<span class="p">한 줄에 관측 하나 — 긴 표 (6행 3열)</span>`;h=tbl(['날짜','라인','생산량'],PD.map((r,i)=>({i,v:r.slice(0,3)})));m='그룹바이나 그래프 도구는 한 줄에 관측 하나인 <b>긴 표</b>를 좋아합니다.';}
+  else if(k==='wide'){c=`wide = df.pivot_table(index='날짜', columns='라인', values='생산량')`;h=tbl(['A','B'],D.map((d,i)=>({i:d,v:[PD[2*i][2],PD[2*i+1][2]]})),{idxName:'날짜',fl:[true,true]});m='날짜는 세로, 라인은 가로로 펼친 <b>3행 2열</b>. 사람이 한눈에 비교하기 좋습니다. 같은 칸에 값이 여럿이면 평균(기본)이나 합계로 접어 줍니다 — 그래서 120.0처럼 실수로 나옵니다.';}
+  else{c=`long = wide.reset_index().melt(id_vars='날짜')`;h=tbl(['날짜','라인','value'],[0,1].flatMap(j=>D.map((d,i)=>[d,j?'B':'A',PD[2*i+j][2]])).map((r,i)=>({i,v:r})),{fl:[false,false,true]});m='넓은 표를 다시 길게 내리면 <b>6줄</b>. 사람이 읽을 때는 넓게, 도구에 넣을 때는 길게 — 목적에 따라 모양을 바꿉니다.';}
+  $('#pvCode').innerHTML=c;$('#pvT').innerHTML=h;$('#pvMsg').innerHTML=`<div class="res g">${m}</div>`;}
+single('[data-pv]','pv',pvDraw);
+
+/* ===== ④ merge ===== */
+const MO=[['김',30000],['이',15000],['김',22000],['박',41000],['최',18000]],MG=[['김','골드'],['이','실버'],['박','브론즈']];let mgH='inner';
+$('#mgO').innerHTML=tbl(['고객','금액'],rows(MO),{cell:(r,j)=>j===0&&r.v[0]==='최'?'str':''});$('#mgG').innerHTML=tbl(['고객','등급'],rows(MG));
+function mgDraw(){const out=[];MO.forEach(o=>{const g=MG.find(x=>x[0]===o[0]);if(g)out.push([o[0],o[1],g[1]]);else if(mgH==='left')out.push([o[0],o[1],null]);});
+  $('#mgCode').innerHTML=`orders.merge(grades, on='고객', how='${mgH}')   <span class="p"># ${out.length}행</span>`;
+  $('#mgT').innerHTML=tbl(['고객','금액','등급'],rows(out),{cell:(r,j)=>r.v[0]==='김'&&j===0?'str':''});
+  $('#mgMsg').innerHTML=`<div class="res ${mgH==='left'?'g':'y'}">${mgH==='inner'?'<b>inner</b>는 양쪽에 다 있는 키만 남깁니다. 등급표에 없는 <b>최</b> 고객 한 건만 빠져 <b>4줄</b>. 김 고객의 주문 두 건은 각각 짝을 찾아 그대로 남습니다.':'<b>left</b>는 왼쪽(주문)을 전부 남기고 짝이 없는 칸은 <b>NaN</b>. <b>5줄</b> — 주문을 하나도 잃으면 안 되는 매출 계산이라면 left가 안전합니다.'}</div>`;}
+single('[data-mg]','mg',v=>{mgH=v;mgDraw();});
+quiz('q2','b',ok=>`<div class="res ${ok?'g':'r'}">${ok?'정답!':'아쉬워요.'} 정답은 <b>4줄</b>. 결과 줄 수는 등급표 크기(3)가 아니라 <b>주문 쪽</b>을 따라갑니다. 주문 다섯 건 중 등급표에 없는 최 고객 한 건만 빠지고, 김 고객의 두 건은 각각 짝을 찾아 남습니다. left로 하면 5줄(최 고객의 등급만 NaN). 아래에서 직접 바꿔 보세요.</div>`);
+
+/* ===== ④ concat ===== */
+function ccDraw(k){const J=[['1월','A',100],['1월','B',120]],F=[['2월','A',110],['2월','B',90]];const ig=k==='ig';
+  $('#ccT').innerHTML=tbl(['월','상품','매출'],[...J,...F].map((r,i)=>({i:ig?i:i%2,v:r,cls:i<2?'':'hl'})));
+  $('#ccMsg').innerHTML=`<div class="res ${ig?'g':'y'}">${ig?'<b>ignore_index=True</b>면 이름표를 0부터 새로 매깁니다.':'열이 같은 두 표를 <b>줄 방향으로 쌓았습니다</b>. 그런데 이름표가 0, 1, <b>0, 1</b>로 겹칩니다 — 원래 표의 인덱스를 그대로 가져오기 때문입니다.'} <b>merge는 옆으로 맞춰 붙이고, concat은 위로 쌓는다</b>고 기억하세요.</div>`;}
+single('[data-cc]','cc',ccDraw);
+
+/* ===== ④ 비밀 ===== */
+function scDraw(k){const o={raw:`orders.merge(prices, on='상품')`,dd:`orders.merge(prices.drop_duplicates(), on='상품')`,val:`orders.merge(prices, on='상품', validate='many_to_one')`}[k];$('#scCode').innerHTML=o;
+  if(k==='val'){$('#scT').innerHTML=`<div class="out"><span class="e">MergeError: Merge keys are not unique in right dataset; not a many-to-one merge</span></div>`;$('#scN').textContent='—';$('#scS').textContent='—';
+    $('#scMsg').innerHTML='<div class="res g">"주문 여러 건 : 가격 하나(<b>다대일</b>)"라고 적어 두면, 가격표에 중복이 있을 때 조용히 넘어가지 않고 <b>바로 오류</b>로 알려 줍니다.</div>';return;}
+  const m=mergeP(k==='raw'?PR2:PR),s=m.reduce((a,r)=>a+r[3],0);
+  $('#scT').innerHTML=tbl(['상품','수량','가격','매출'],m.map((r,i)=>({i,v:r,cls:k==='raw'&&r[0]==='B'?'dup':''})));
+  $('#scN').textContent=m.length+'줄';$('#scS').textContent=won(s);
+  $('#scMsg').innerHTML=k==='raw'?'<div class="res r">B 주문 두 건(수량 1, 2)이 B 가격 두 줄과 각각 짝지어져 <b>네 줄</b>이 됐습니다. 다섯 줄 → 일곱 줄, B 매출 <b>60,000원</b>(= 3개 × 20,000원)이 한 번 더 더해져 190,000원. 오류도 경고도 없이 조용히!</div>':'<div class="res g">합치기 전에 <b>drop_duplicates()</b>로 가격표의 중복을 지우니 다섯 줄, <b>130,000원</b>. 합친 뒤에는 <b>줄 수를 꼭 세어</b> 보세요.</div>';}
+single('[data-sc]','sc',scDraw);
+
+/* ===== 생각해 볼 질문 ===== */
+function zzDraw(k){const z=k==='zero';$('#zzOut').innerHTML=`&gt;&gt;&gt; s = pd.Series([120, ${z?'0':'None'}, 130], index=['1월', '2월', '3월'])\n&gt;&gt;&gt; s.mean()\n<span class="o">${z?'83.33333333333333':'125.0'}</span>  <span class="p">${z?'← 입력 누락이 진짜 0 매출로 계산됨':'← 빈칸은 건너뛰고 1월·3월만'}</span>`;}
+single('[data-zz]','zz',zzDraw);
+const MK='tablekitchen.mine';let mine=[];try{mine=JSON.parse(localStorage.getItem(MK)||'[]');if(!Array.isArray(mine))mine=[];}catch(e){mine=[];}
+const saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(mine));}catch(e){}};
+function drawMine(){$('#mine').innerHTML=mine.length?mine.map((m,i)=>`<div><span>🐼 ${esc(m)}</span><button data-d="${i}" aria-label="지우기">✕</button></div>`).join(''):'<p class="note">좋은 출발점: 그 표의 0이 정말 0인지부터 물어보세요.</p>';
+  $$('#mine button').forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.d,1);saveM();drawMine();});}
+$('#myAdd').onclick=()=>{const v=$('#myIn').value.trim();if(!v)return;mine.unshift(v);mine=mine.slice(0,30);saveM();$('#myIn').value='';drawMine();toast('기록했습니다!');};
+$('#myIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#myAdd').click();});
+
+/* 탭 */
+function show(t){$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));['t1','t2','t3','t4'].forEach(k=>$('#tab-'+k).hidden=k!==t);window.scrollTo(0,0);}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+anDraw('index');rcDraw();fcDraw();naDraw('raw');itDraw('full');dnDraw('raw');flDraw('z');tnDraw('raw');ftDraw();gbDraw();pvDraw('long');mgDraw();ccDraw('plain');scDraw('raw');zzDraw('zero');drawMine();
+})();
+</script>
+</body>
+</html>
